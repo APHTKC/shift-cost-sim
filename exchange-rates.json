@@ -1,14 +1,16 @@
 {
-  "source": "Google Finance",
+  "source": "Frankfurter",
   "base": "TWD",
   "quotes": {
     "USD": {
-      "rate": 0.03021787,
-      "quotedAt": "2026-12-14T04:58:00.000Z"
+      "rate": 0.030215,
+      "quotedAt": "2026-12-17T00:00:00.000Z",
+      "date": "2026-12-17"
     },
     "JPY": {
-      "rate": 4.877399,
-      "quotedAt": "2026-12-14T04:59:00.000Z"
+      "rate": 4.8956,
+      "quotedAt": "2026-12-17T00:00:00.000Z",
+      "date": "2026-12-17"
     }
   }
 }
