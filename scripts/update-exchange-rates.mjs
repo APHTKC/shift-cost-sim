@@ -1,28 +1,36 @@
 import { writeFile } from 'node:fs/promises';
+import { setTimeout } from 'node:timers/promises';
 
-async function googleQuote(currency) {
-  const url = 'https://www.google.com/finance/quote/TWD-' + currency + '?hl=en';
-  const response = await fetch(url, {
-    headers: {
-      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',
-    },
+async function fetchQuotes() {
+  const response = await fetch('https://api.frankfurter.dev/v2/rates?base=TWD&quotes=USD,JPY', {
     signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok) throw new Error(currency + ' Google Finance HTTP ' + response.status);
-  const html = await response.text();
-  const pair = new RegExp('"TWD / ' + currency + '",\\d+,null,\\[([0-9.eE+-]+),[^\\]]*\\]([\\s\\S]{0,400}?)"TWD","' + currency + '"');
-  const match = html.match(pair);
-  const rate = Number(match?.[1]);
-  const timestamp = match?.[2].match(/\[(\d{10})(?:,|\])/);
-  const milliseconds = Number(timestamp?.[1]) * 1000;
-  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(milliseconds) ||
-      milliseconds > Date.now() + 300000 || milliseconds < Date.now() - 7 * 86400000) {
-    const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? 'No title';
-    throw new Error(currency + ' Google Finance quote unavailable (' + title + ', pair found: ' + Boolean(match) + ')');
+  if (!response.ok) throw new Error('Frankfurter HTTP ' + response.status);
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error('Invalid exchange rate response');
+  const quotes = {};
+  for (const currency of ['USD', 'JPY']) {
+    const row = rows.find(value => value.base === 'TWD' && value.quote === currency);
+    const timestamp = Date.parse(row?.date);
+    if (!Number.isFinite(row?.rate) || row.rate <= 0 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(row?.date) || !Number.isFinite(timestamp) ||
+        timestamp > Date.now() + 86400000 || timestamp < Date.now() - 7 * 86400000) {
+      throw new Error(currency + ' reference rate unavailable or stale');
+    }
+    quotes[currency] = { rate: row.rate, quotedAt: new Date(timestamp).toISOString(), date: row.date };
   }
-  return { rate, quotedAt: new Date(milliseconds).toISOString() };
+  return { source: 'Frankfurter', base: 'TWD', quotes };
 }
 
-const [USD, JPY] = await Promise.all([googleQuote('USD'), googleQuote('JPY')]);
-await writeFile(process.argv[2] ?? 'exchange-rates.json',
-  JSON.stringify({ source: 'Google Finance', base: 'TWD', quotes: { USD, JPY } }, null, 2) + '\n');
+let report;
+for (let attempt = 1; attempt <= 3; attempt++) {
+  try {
+    report = await fetchQuotes();
+    break;
+  } catch (error) {
+    if (attempt === 3) throw error;
+    console.warn('Rate request failed, retrying: ' + error.message);
+    await setTimeout(attempt * 2000);
+  }
+}
+await writeFile(process.argv[2] ?? 'exchange-rates.json', JSON.stringify(report, null, 2) + '\n');

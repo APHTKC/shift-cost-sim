@@ -339,3 +339,7 @@ USD｜美元	USD | U.S. dollar	USD｜米ドル
 僅計入現況，假設轉型後全額省下。	Included in the current baseline only, assuming the full allowance is saved after the transition.	現行コストに計上し、移行後は手当の全額が削減されると仮定します。
 以全館每年預估減少的正職離職人數填寫。	Enter the estimated number of full-time departures avoided each year across the property.	施設全体で年間に回避できると見込む正社員の離職者数を入力します。
 用於財務判讀的年度預估效益。	Used to estimate annual savings in the financial summary.	財務評価で年間削減額を見積もるために使用します。
+
+正在取得 Frankfurter 參考匯率…	Loading Frankfurter reference rates…	Frankfurterの参考為替レートを取得中…
+查看匯率來源	View exchange rate source	為替レートの出典を見る
+1 TWD = {0} {1}｜Frankfurter 參考匯率日期 {2}	1 TWD = {0} {1} | Frankfurter reference rate date: {2}	1 TWD = {0} {1}｜Frankfurter 参考レート日付 {2}

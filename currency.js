@@ -25,8 +25,8 @@
       reportNote.textContent = '金額以新台幣計';
       return;
     }
-    quoteLink.href = 'https://www.google.com/finance/quote/TWD-' + currency;
-    note.textContent = '正在取得 Google Finance 匯率…';
+    quoteLink.href = 'https://frankfurter.dev/';
+    note.textContent = '正在取得 Frankfurter 參考匯率…';
     try {
       const url = 'https://raw.githubusercontent.com/APHTKC/shift-cost-sim/exchange-rates/exchange-rates.json';
       const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
@@ -34,17 +34,15 @@
       const data = await response.json();
       const quote = data.quotes?.[currency];
       const timestamp = Date.parse(quote?.quotedAt);
-      if (data.base !== 'TWD' || data.source !== 'Google Finance' ||
+      if (data.base !== 'TWD' || data.source !== 'Frankfurter' ||
           !Number.isFinite(quote?.rate) || quote.rate <= 0 || !Number.isFinite(timestamp) ||
           timestamp > Date.now() + 300000 || timestamp < Date.now() - 7 * 86400000) {
         throw new Error('Invalid quote');
       }
       if (revision !== request) return;
       paintCurrency(currency, quote);
-      const localTime = new Intl.DateTimeFormat('zh-TW', {
-        timeZone: 'Asia/Taipei', dateStyle: 'medium', timeStyle: 'short',
-      }).format(timestamp);
-      const message = '1 TWD = ' + quote.rate + ' ' + currency + '｜Google Finance 報價時間（台灣）' + localTime;
+      const rateDate = quote.date ?? new Date(timestamp).toISOString().slice(0, 10);
+      const message = '1 TWD = ' + quote.rate + ' ' + currency + '｜Frankfurter 參考匯率日期 ' + rateDate;
       note.textContent = message;
       reportNote.textContent = message;
     } catch {
