@@ -35,7 +35,8 @@
       const quote = data.quotes?.[currency];
       const timestamp = Date.parse(quote?.quotedAt);
       if (data.base !== 'TWD' || data.source !== 'Google Finance' ||
-          !Number.isFinite(quote?.rate) || quote.rate <= 0 || !Number.isFinite(timestamp)) {
+          !Number.isFinite(quote?.rate) || quote.rate <= 0 || !Number.isFinite(timestamp) ||
+          timestamp > Date.now() + 300000 || timestamp < Date.now() - 7 * 86400000) {
         throw new Error('Invalid quote');
       }
       if (revision !== request) return;
